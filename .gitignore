@@ -22,3 +22,9 @@ dist/
 *.ipa
 *.dSYM.zip
 *.dSYM
+
+## local-only spec override
+project.local.yml
+
+## SwiftPM local build artifacts
+Packages/*/.build/
