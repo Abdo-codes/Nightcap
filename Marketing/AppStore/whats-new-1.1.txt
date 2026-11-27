@@ -1,0 +1,1 @@
+Choose Add Running App in the menu bar to keep your Mac awake while an app you already have open is running. Checkmarks show which apps are already on your watch list.
