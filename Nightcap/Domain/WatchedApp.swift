@@ -20,10 +20,3 @@ struct WatchedApp: Codable, Equatable, Identifiable, Sendable {
 
     var id: String { bundleID }
 }
-
-extension WatchedApp {
-    static let ghostty = WatchedApp(
-        bundleID: "com.mitchellh.ghostty",
-        displayName: "Ghostty"
-    )
-}

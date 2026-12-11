@@ -6,6 +6,33 @@ import XCTest
 
 @MainActor
 final class NightcapAppTests: XCTestCase {
+    func test_new_list_allows_sleep_until_the_user_chooses_a_running_app() async {
+        let app = WatchedApp.ghostty
+        let env = makeEnv(running: [app.id], runningApps: [app])
+        let store = makeStore(env: env, savedApps: nil)
+        XCTAssertTrue(store.state.watchedApps.isEmpty)
+
+        await store.send(.onAppear) {
+            $0.runningAppCandidates = [app]
+            $0.launchAtLoginStatus = .disabled
+        }
+        await store.send(.lifecycleEvent(.wake))
+        XCTAssertTrue(env.acquired.value.isEmpty)
+
+        await store.send(.addAppRequested(app)) {
+            $0.$watchedApps.withLock { $0.append(app) }
+            $0.runningWatchedIDs = [app.id]
+            $0.assertionHeld = true
+        }
+        await store.send(.removeAppRequested(app.id)) {
+            $0.$watchedApps.withLock { $0.removeAll() }
+            $0.runningWatchedIDs = []
+            $0.assertionHeld = false
+        }
+        await store.send(.reconcile)
+        XCTAssertEqual(env.acquired.value, ["Nightcap: Ghostty"])
+    }
+
     func test_launched_event_for_watched_app_triggers_acquire() async {
         let env = makeEnv(running: [])
         let store = makeStore(env: env)
@@ -284,9 +311,16 @@ final class NightcapAppTests: XCTestCase {
 
     private func makeStore(
         env: TestEnv,
+        savedApps: [WatchedApp]? = [.ghostty],
         acquireReturns: Bool = true
     ) -> TestStore<AppFeature.State, AppFeature.Action> {
-        TestStore(initialState: AppFeature.State()) {
+        TestStore(initialState: {
+            var state = AppFeature.State()
+            if let savedApps {
+                state.$watchedApps = Shared(value: savedApps)
+            }
+            return state
+        }()) {
             AppFeature()
         } withDependencies: {
             $0.appLifecycleClient.runningBundleIDs = { env.running.value }
@@ -305,4 +339,11 @@ final class NightcapAppTests: XCTestCase {
             }
         }
     }
+}
+
+private extension WatchedApp {
+    static let ghostty = WatchedApp(
+        bundleID: "com.mitchellh.ghostty",
+        displayName: "Ghostty"
+    )
 }
