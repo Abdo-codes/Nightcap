@@ -112,14 +112,9 @@ targets:
     sources:
       - path: NightcapTests
     dependencies:
+      # Use the host's linked packages. Linking TCA twice makes Xcode
+      # split it into a framework missing transitive navigation and perception symbols.
       - target: Nightcap
-      - package: ComposableArchitecture
-      - package: swift-dependencies
-        product: Dependencies
-      - package: swift-sharing
-        product: Sharing
-      - package: swift-concurrency-extras
-        product: ConcurrencyExtras
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

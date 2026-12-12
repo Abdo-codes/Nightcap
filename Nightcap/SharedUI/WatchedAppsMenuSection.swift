@@ -8,7 +8,7 @@ struct WatchedAppsMenuSection: View {
 
     var body: some View {
         if watchedApps.isEmpty {
-            Text("No apps added")
+            Text("Keep your Mac awake while a chosen app runs.")
                 .foregroundStyle(.secondary)
         } else {
             ForEach(watchedApps) { app in
