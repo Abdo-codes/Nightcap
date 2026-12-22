@@ -8,7 +8,7 @@
   [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-blue.svg)](#requirements)
   [![Mac App Store](https://img.shields.io/badge/Mac%20App%20Store-Nightcap%20Awake-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/nl/app/nightcap-awake/id6769450957?l=en-GB&mt=12)
 
-  <img src="Marketing/AppStore/screenshots-final/03-awake-then-sleep.png" alt="Nightcap keeps your Mac awake while watched apps run, then allows sleep when they quit" width="900" />
+  <img src="Marketing/AppStore/screenshots-final/02-awake-then-sleep.png" alt="Nightcap keeps your Mac awake while watched apps run, then allows sleep when they quit" width="900" />
 </div>
 
 ---
@@ -70,8 +70,10 @@ menu bar — no Dock icon.
 3. While that app is running, the icon switches to the filled-cup state and
    your Mac won't sleep
 4. Choose **Pause Watching** to keep an app in your list without holding sleep,
-   then **Resume Watching** when you want it active again
-5. Optionally enable **Launch at Login** to start Nightcap on boot
+   then **Resume Watching** when you want it active again. **Pause Until
+   Morning** resumes by itself at 6 AM
+5. On a MacBook, optionally turn on **Allow Sleep Below 20% Battery**
+6. Optionally enable **Launch at Login** to start Nightcap on boot
 
 Use a watched app's submenu to pause, resume, or remove it from the list.
 
@@ -91,9 +93,9 @@ xcodebuild test -project Nightcap.xcodeproj -scheme Nightcap \
   -destination 'platform=macOS,arch=arm64'
 ```
 
-14 unit tests cover launch/terminate/wake reconciliation, multi-instance
+Unit tests cover launch/terminate/wake reconciliation, multi-instance
 termination, duplicate-add no-op, launch-at-login error rollback,
-pause/resume watching, running-app suggestions, legacy list migration, and quit
+pause/resume watching, timed pauses, the battery limit, running-app suggestions, legacy list migration, and quit
 releases the assertion.
 
 ## Privacy
