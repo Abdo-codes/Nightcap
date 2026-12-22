@@ -52,8 +52,17 @@ the GitHub Release; it just skips pushing the cask to the tap.
 
 ## Release flow
 
-1. Update `MARKETING_VERSION` in `project.yml` to the release version.
-2. Tag and push the release:
+1. On `main`, check that everything for the release is ready:
+
+   - `MARKETING_VERSION` in `project.yml` is the release version, and
+     `CURRENT_PROJECT_VERSION` is higher than the last App Store build.
+   - `CHANGELOG.md` has a section for the version, with today's date.
+   - Tests pass, and `CODE_SIGNING_ALLOWED=NO scripts/package-release.sh`
+     builds a package.
+   - The six secrets above are still set. `gh secret list` shows their names. It
+     can't show whether a certificate or password has expired.
+
+2. Tag and push the release. This publishes to GitHub and Homebrew right away:
 
    ```bash
    git tag v<version>
@@ -72,6 +81,11 @@ the GitHub Release; it just skips pushing the cask to the tap.
    ```bash
    brew fetch --cask Abdo-codes/tap/nightcap
    ```
+
+The Mac App Store is a separate release. Upload the build, the text in
+`.asc/metadata/version/<version>/` and the pictures in
+`Marketing/AppStore/screenshots-final/`. Update the version on the website when
+the App Store version is live.
 
 ## Local dry run
 

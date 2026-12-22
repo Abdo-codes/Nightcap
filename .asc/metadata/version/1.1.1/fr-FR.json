@@ -4,5 +4,5 @@
   "marketingUrl": "https://github.com/Abdo-codes/Nightcap",
   "promotionalText": "Utilitaire open-source gratuit dans la barre de menus : empêche la mise en veille système du Mac tant que vos apps choisies tournent.",
   "supportUrl": "https://github.com/Abdo-codes/Nightcap/issues",
-  "whatsNew": "• Nouvelle icône d’app Awake Toggle en couches pour macOS.\n• Utilisez Add Running App depuis la barre de menus pour surveiller une app déjà ouverte, avec coche pour celles déjà ajoutées.\n• Démarre avec une liste vide lors de la première utilisation tout en conservant les listes existantes."
+  "whatsNew": "• Pause Until Morning met une app en pause et la reprend à 6 h.\n• Nouvelle option pour MacBook : autoriser la veille sous 20 % de batterie. Elle est désactivée par défaut.\n• Le menu nomme l’app qui garde votre Mac éveillé et indique celles qui sont ouvertes.\n• Une petite fenêtre d’accueil aide à choisir ses premières apps.\n• Nouvelle icône d’app.\n• Corrigé : les apps sans icône dans le Dock, comme celles de la barre des menus, gardent maintenant votre Mac éveillé et autorisent la veille quand elles se ferment."
 }

@@ -4,5 +4,5 @@
   "marketingUrl": "https://github.com/Abdo-codes/Nightcap",
   "promotionalText": "Gratis open-source menubalk-tool: houdt je Mac-systeem alleen wakker zolang gekozen apps draaien. 100% offline zonder tracking.",
   "supportUrl": "https://github.com/Abdo-codes/Nightcap/issues",
-  "whatsNew": "• Nieuw gelaagd Awake Toggle-appicoon voor macOS.\n• Voeg geopende apps in één klik toe via Add Running App in de menubalk, met vinkjes bij reeds gevolgde apps.\n• Start bij eerste gebruik met een lege lijst; bestaande lijsten blijven behouden."
+  "whatsNew": "• Pause Until Morning pauzeert een app en hervat die om 6 uur.\n• Nieuwe optie voor MacBooks: sluimer toestaan onder 20% batterij. Deze staat uit tot je hem aanzet.\n• Het menu noemt de app die je Mac wakker houdt en laat zien welke apps actief zijn.\n• Een klein welkomstvenster helpt nieuwe gebruikers apps te kiezen.\n• Nieuw appsymbool.\n• Opgelost: apps zonder Dock-symbool, zoals menubalk-apps, houden je Mac nu wakker en laten hem weer sluimeren als ze stoppen."
 }

@@ -4,5 +4,5 @@
   "marketingUrl": "https://github.com/Abdo-codes/Nightcap",
   "promotionalText": "Utilidad gratuita de código abierto para la barra de menús: evita el reposo del sistema Mac mientras las apps elegidas están activas.",
   "supportUrl": "https://github.com/Abdo-codes/Nightcap/issues",
-  "whatsNew": "• Nuevo ícono de app Awake Toggle en capas para macOS.\n• Usa Add Running App desde la barra de menús para vigilar una app abierta en un clic.\n• Comienza con una lista vacía en el primer uso y conserva las listas guardadas."
+  "whatsNew": "• Pause Until Morning pausa una app y la reanuda a las 6 a. m.\n• Nueva opción para MacBook: permitir el reposo con menos de 20% de batería. Está desactivada hasta que la actives.\n• El menú indica qué app mantiene activa tu Mac y cuáles están abiertas.\n• Una pequeña ventana de bienvenida ayuda a elegir las primeras apps.\n• Nuevo ícono de la app.\n• Corregido: las apps sin ícono en el Dock, como las de la barra de menús, ahora mantienen activa tu Mac y permiten el reposo al cerrarse."
 }
