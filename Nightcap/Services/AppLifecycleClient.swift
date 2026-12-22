@@ -11,6 +11,7 @@ struct AppLifecycleClient: Sendable {
     enum Event: Sendable, Equatable {
         case runningAppsChanged
         case wake
+        case menuOpened
     }
 }
 
@@ -20,12 +21,11 @@ extension AppLifecycleClient: DependencyKey {
             Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         },
         runningApps: {
-            let ownBundleID = Bundle.main.bundleIdentifier
             let apps = NSWorkspace.shared.runningApplications.compactMap { app -> WatchedApp? in
                 guard
                     app.activationPolicy == .regular,
                     let bundleID = app.bundleIdentifier,
-                    bundleID != ownBundleID,
+                    WatchedApp.canWatch(bundleID: bundleID),
                     let displayName = app.localizedName?.trimmingCharacters(in: .whitespacesAndNewlines),
                     !displayName.isEmpty
                 else { return nil }
@@ -67,10 +67,18 @@ extension AppLifecycleClient: DependencyKey {
                 ) { _ in
                     continuation.yield(.wake)
                 }
+                let menuToken = NotificationCenter.default.addObserver(
+                    forName: NSMenu.didBeginTrackingNotification,
+                    object: nil,
+                    queue: .main
+                ) { _ in
+                    continuation.yield(.menuOpened)
+                }
                 continuation.onTermination = { _ in
                     runningAppsObservation.invalidate()
                     center.removeObserver(launchToken)
                     center.removeObserver(wakeToken)
+                    NotificationCenter.default.removeObserver(menuToken)
                 }
             }
         }

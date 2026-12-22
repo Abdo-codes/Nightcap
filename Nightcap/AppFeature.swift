@@ -12,7 +12,11 @@ struct AppFeature {
         var runningWatchedIDs: Set<String> = []
         var runningAppCandidates: [WatchedApp] = []
         var launchAtLoginStatus: LaunchAtLoginStatus = .unknown
+        var launchAtLoginFailed = false
         var assertionHeld = false
+
+        /// A watched app is running, but macOS refused the request to stay awake.
+        var assertionFailed: Bool { !runningWatchedIDs.isEmpty && !assertionHeld }
 
         var activeAppNames: [String] {
             watchedApps.filter { runningWatchedIDs.contains($0.bundleID) }.map(\.displayName)
@@ -29,6 +33,7 @@ struct AppFeature {
         case observationToggled(WatchedApp.ID, Bool)
         case launchAtLoginToggled(Bool)
         case launchAtLoginStatusUpdated(LaunchAtLoginStatus)
+        case launchAtLoginChangeFailed(LaunchAtLoginStatus)
         case quitTapped
     }
 
@@ -54,6 +59,11 @@ struct AppFeature {
                 }
                 .cancellable(id: CancelID.lifecycle, cancelInFlight: true)
 
+            case .lifecycleEvent(.menuOpened):
+                // The user can approve or remove the login item in System Settings.
+                state.launchAtLoginStatus = launchAtLogin.status()
+                return .none
+
             case .lifecycleEvent, .reconcile:
                 reconcileRunning(&state)
                 refreshRunningAppCandidates(&state)
@@ -64,7 +74,10 @@ struct AppFeature {
                 return .none
 
             case let .addAppRequested(app):
-                guard !state.watchedApps.contains(where: { $0.bundleID == app.bundleID }) else { return .none }
+                guard
+                    WatchedApp.canWatch(bundleID: app.bundleID),
+                    !state.watchedApps.contains(where: { $0.bundleID == app.bundleID })
+                else { return .none }
                 state.$watchedApps.withLock { $0.append(app) }
                 if lifecycle.runningBundleIDs().contains(app.bundleID) {
                     state.runningWatchedIDs.insert(app.bundleID)
@@ -99,6 +112,7 @@ struct AppFeature {
 
             case let .launchAtLoginToggled(enable):
                 let previous = state.launchAtLoginStatus
+                state.launchAtLoginFailed = false
                 state.launchAtLoginStatus = enable ? .enabled : .disabled
                 return .run { send in
                     do {
@@ -113,13 +127,24 @@ struct AppFeature {
                         }
                         await send(.launchAtLoginStatusUpdated(resolved))
                     } catch {
-                        await send(.launchAtLoginStatusUpdated(previous))
+                        // Registering can fail only because approval is still pending.
+                        let isPending = launchAtLogin.status() == .requiresApproval
+                        if enable, isPending {
+                            await send(.launchAtLoginStatusUpdated(.requiresApproval))
+                        } else {
+                            await send(.launchAtLoginChangeFailed(previous))
+                        }
                     }
                 }
                 .cancellable(id: CancelID.launchAtLogin, cancelInFlight: true)
 
             case let .launchAtLoginStatusUpdated(status):
                 state.launchAtLoginStatus = status
+                return .none
+
+            case let .launchAtLoginChangeFailed(previous):
+                state.launchAtLoginStatus = previous
+                state.launchAtLoginFailed = true
                 return .none
 
             case .quitTapped:
