@@ -1,0 +1,100 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.10980,0.13333,0.20000,1.00000",
+      "srgb:0.05098,0.06275,0.09804,1.00000"
+    ]
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.06275,0.07451,0.10980,1.00000",
+          "srgb:0.02353,0.02745,0.04314,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "01-thumb-glyph.png",
+          "name": "Thumb Glyph"
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.24
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.14
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "02-awake-puck.png",
+          "name": "Awake Puck"
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.46
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.14
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "03-toggle-track.png",
+          "name": "Toggle Track"
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.42
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.36
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "04-switch-bloom.png",
+          "name": "Switch Bloom"
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.0
+      },
+      "specular": false,
+      "translucency": {
+        "enabled": true,
+        "value": 0.58
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
