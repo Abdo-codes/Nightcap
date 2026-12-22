@@ -3,15 +3,14 @@ import SwiftUI
 
 @main
 struct NightcapApp: App {
-    @State private var store: StoreOf<AppFeature>
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     init() {
-        let store = Store(initialState: AppFeature.State()) { AppFeature() }
-        store.send(.onAppear)
-        _store = State(initialValue: store)
+        appDelegate.store.send(.onAppear)
     }
 
     var body: some Scene {
+        let store = appDelegate.store
         MenuBarExtra {
             MenuContentView(store: store)
         } label: {

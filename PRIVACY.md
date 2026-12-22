@@ -22,10 +22,10 @@ This file contains a list of the apps you've chosen to watch (bundle ID and
 display name). It never leaves your device. macOS isolates this file inside
 the app's sandbox container, accessible only to Nightcap itself and to you.
 
-The second is a few of Nightcap's own settings, in the same container: how many
-times a watched app kept your Mac awake, and the date Nightcap last asked for a
-rating. They only decide when to ask for a rating, and they never leave your
-device.
+The second is a few of Nightcap's own settings, in the same container: whether you
+have seen the welcome window, how many times a watched app kept your Mac awake,
+and the date Nightcap last asked for a rating. The last two only decide when to
+ask for a rating. None of this leaves your device.
 
 ## Required-reason API declarations
 

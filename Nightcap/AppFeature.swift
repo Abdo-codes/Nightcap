@@ -12,11 +12,16 @@ struct AppFeature {
         /// Times a watched app kept the Mac awake and then quit. Stays on this Mac.
         @Shared(.appStorage("completedAwakeSessions"))
         var completedAwakeSessions = 0
+        @Shared(.appStorage("hasSeenWelcome"))
+        var hasSeenWelcome = false
         var runningWatchedIDs: Set<String> = []
         var runningAppCandidates: [WatchedApp] = []
         var launchAtLoginStatus: LaunchAtLoginStatus = .unknown
         var launchAtLoginFailed = false
         var assertionHeld = false
+
+        /// People who already have a list know where Nightcap is.
+        var isFirstRun: Bool { !hasSeenWelcome && watchedApps.isEmpty }
 
         /// A watched app is running, but macOS refused the request to stay awake.
         var assertionFailed: Bool { !runningWatchedIDs.isEmpty && !assertionHeld }
@@ -37,6 +42,8 @@ struct AppFeature {
         case launchAtLoginToggled(Bool)
         case launchAtLoginStatusUpdated(LaunchAtLoginStatus)
         case launchAtLoginChangeFailed(LaunchAtLoginStatus)
+        case welcomeShown
+        case welcomeBecameActive
         case quitTapped
     }
 
@@ -65,7 +72,7 @@ struct AppFeature {
                 }
                 .cancellable(id: CancelID.lifecycle, cancelInFlight: true)
 
-            case .lifecycleEvent(.menuOpened):
+            case .lifecycleEvent(.menuOpened), .welcomeBecameActive:
                 // The user can approve or remove the login item in System Settings.
                 let status = launchAtLogin.status()
                 if status != state.launchAtLoginStatus { state.launchAtLoginFailed = false }
@@ -151,6 +158,10 @@ struct AppFeature {
             case let .launchAtLoginChangeFailed(previous):
                 state.launchAtLoginStatus = previous
                 state.launchAtLoginFailed = true
+                return .none
+
+            case .welcomeShown:
+                state.$hasSeenWelcome.withLock { $0 = true }
                 return .none
 
             case .quitTapped:
