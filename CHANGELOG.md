@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Add Running App menu for watching apps that are already open, with watched
   apps shown as disabled checkmarked rows.
+- A small welcome window on first launch shows where Nightcap is, and offers the
+  apps to watch and Launch at Login. Open Nightcap again to see it later.
 
 ### Changed
 - The menu names the app keeping the Mac awake, and each watched app says whether
