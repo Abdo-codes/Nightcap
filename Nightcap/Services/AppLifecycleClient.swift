@@ -9,8 +9,7 @@ struct AppLifecycleClient: Sendable {
     var events: @Sendable () -> AsyncStream<Event> = { .finished }
 
     enum Event: Sendable, Equatable {
-        case launched(bundleID: String)
-        case terminated(bundleID: String)
+        case runningAppsChanged
         case wake
     }
 }
@@ -43,27 +42,23 @@ extension AppLifecycleClient: DependencyKey {
         events: {
             AsyncStream { continuation in
                 let center = NSWorkspace.shared.notificationCenter
+                // macOS posts no launch or quit notification for apps without a Dock icon,
+                // so watch the running list itself. `.initial` covers changes made before
+                // this subscription started.
+                let runningAppsObservation = NSWorkspace.shared.observe(
+                    \.runningApplications,
+                    options: [.initial]
+                ) { _, _ in
+                    continuation.yield(.runningAppsChanged)
+                }
+                // An app can join the list before its name and Dock status are ready.
+                // This later notification refreshes the Add Running App menu.
                 let launchToken = center.addObserver(
                     forName: NSWorkspace.didLaunchApplicationNotification,
                     object: nil,
                     queue: .main
-                ) { note in
-                    guard
-                        let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-                        let bundleID = app.bundleIdentifier
-                    else { return }
-                    continuation.yield(.launched(bundleID: bundleID))
-                }
-                let terminateToken = center.addObserver(
-                    forName: NSWorkspace.didTerminateApplicationNotification,
-                    object: nil,
-                    queue: .main
-                ) { note in
-                    guard
-                        let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-                        let bundleID = app.bundleIdentifier
-                    else { return }
-                    continuation.yield(.terminated(bundleID: bundleID))
+                ) { _ in
+                    continuation.yield(.runningAppsChanged)
                 }
                 let wakeToken = center.addObserver(
                     forName: NSWorkspace.didWakeNotification,
@@ -73,8 +68,8 @@ extension AppLifecycleClient: DependencyKey {
                     continuation.yield(.wake)
                 }
                 continuation.onTermination = { _ in
+                    runningAppsObservation.invalidate()
                     center.removeObserver(launchToken)
-                    center.removeObserver(terminateToken)
                     center.removeObserver(wakeToken)
                 }
             }

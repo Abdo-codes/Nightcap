@@ -26,7 +26,7 @@ releases the moment they exit. Zero polling, zero battery overhead when idle.
 
 ## How it works
 
-- Watches `NSWorkspace` launch/terminate notifications for your selected bundle IDs
+- Watches the `NSWorkspace` running-apps list for your selected bundle IDs, including menu bar apps
 - Holds `kIOPMAssertionTypePreventUserIdleSystemSleep` via IOKit when any watched app is running
 - Reconciles state on system wake (handles forced kills, sleep/wake cycles)
 - Runs fully sandboxed — no privileged helpers, no shell scripts, no LaunchAgents

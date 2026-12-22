@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add Running App menu for watching apps that are already open, with watched
   apps shown as disabled checkmarked rows.
 
+### Fixed
+- Apps without a Dock icon, such as menu bar apps, now keep the Mac awake when
+  they start and let it sleep again when they quit.
+
 ## [1.0] - 2026-05-14
 
 ### Added
