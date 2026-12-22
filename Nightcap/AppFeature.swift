@@ -61,7 +61,9 @@ struct AppFeature {
 
             case .lifecycleEvent(.menuOpened):
                 // The user can approve or remove the login item in System Settings.
-                state.launchAtLoginStatus = launchAtLogin.status()
+                let status = launchAtLogin.status()
+                if status != state.launchAtLoginStatus { state.launchAtLoginFailed = false }
+                state.launchAtLoginStatus = status
                 return .none
 
             case .lifecycleEvent, .reconcile:

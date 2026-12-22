@@ -27,6 +27,25 @@ final class FailureStateTests: XCTestCase {
         await store.send(.lifecycleEvent(.menuOpened)) { $0.launchAtLoginStatus = .enabled }
     }
 
+    func test_failure_note_stays_until_the_status_changes() async {
+        let store = makeStore(env: makeEnv(running: []))
+        store.dependencies.launchAtLoginClient.setEnabled = { _ in throw TestError.simulated }
+        await store.send(.onAppear) { $0.launchAtLoginStatus = .disabled }
+        await store.send(.launchAtLoginToggled(true)) { $0.launchAtLoginStatus = .enabled }
+        await store.receive(\.launchAtLoginChangeFailed) {
+            $0.launchAtLoginStatus = .disabled
+            $0.launchAtLoginFailed = true
+        }
+
+        await store.send(.lifecycleEvent(.menuOpened))
+
+        store.dependencies.launchAtLoginClient.status = { .enabled }
+        await store.send(.lifecycleEvent(.menuOpened)) {
+            $0.launchAtLoginStatus = .enabled
+            $0.launchAtLoginFailed = false
+        }
+    }
+
     func test_registration_waiting_for_approval_is_not_a_failure() async {
         let store = makeStore(env: makeEnv(running: []))
         store.dependencies.launchAtLoginClient.setEnabled = { _ in throw TestError.simulated }
