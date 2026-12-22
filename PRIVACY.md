@@ -19,12 +19,13 @@ Nightcap stores two things on your Mac. The first is your list:
 - `~/Library/Containers/com.abdocodes.nightcap/Data/Documents/watched-apps.json`
 
 This file contains a list of the apps you've chosen to watch (bundle ID and
-display name). It never leaves your device. macOS isolates this file inside
+display name), whether each one is paused, and when a timed pause ends. It never leaves your device. macOS isolates this file inside
 the app's sandbox container, accessible only to Nightcap itself and to you.
 
 The second is a few of Nightcap's own settings, in the same container: whether you
-have seen the welcome window, how many times a watched app kept your Mac awake,
-and the date Nightcap last asked for a rating. The last two only decide when to
+have seen the welcome window, whether your Mac may sleep on low battery, how many
+times a watched app kept your Mac awake, and the date Nightcap last asked for a
+rating. The last two only decide when to
 ask for a rating. None of this leaves your device.
 
 ## Required-reason API declarations
