@@ -13,6 +13,10 @@ struct AppFeature {
         var runningAppCandidates: [WatchedApp] = []
         var launchAtLoginStatus: LaunchAtLoginStatus = .unknown
         var assertionHeld = false
+
+        var activeAppNames: [String] {
+            watchedApps.filter { runningWatchedIDs.contains($0.bundleID) }.map(\.displayName)
+        }
     }
 
     enum Action {
@@ -149,10 +153,7 @@ struct AppFeature {
             assertion.release()
             state.assertionHeld = false
         } else {
-            let names = state.watchedApps
-                .filter { state.runningWatchedIDs.contains($0.bundleID) }
-                .map(\.displayName)
-                .joined(separator: ", ")
+            let names = state.activeAppNames.joined(separator: ", ")
             state.assertionHeld = assertion.acquire("Nightcap: \(names)")
         }
     }

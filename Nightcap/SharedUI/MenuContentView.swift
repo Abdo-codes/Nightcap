@@ -8,7 +8,7 @@ struct MenuContentView: View {
     var body: some View {
         MenuStatusSection(
             assertionHeld: store.assertionHeld,
-            activeAppCount: store.runningWatchedIDs.count
+            activeAppNames: store.activeAppNames
         )
 
         Divider()
