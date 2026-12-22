@@ -8,7 +8,9 @@ struct MenuContentView: View {
     var body: some View {
         MenuStatusSection(
             assertionHeld: store.assertionHeld,
-            activeAppNames: store.activeAppNames
+            assertionFailed: store.assertionFailed,
+            activeAppNames: store.activeAppNames,
+            onRetry: { store.send(.reconcile) }
         )
 
         Divider()
@@ -41,6 +43,7 @@ struct MenuContentView: View {
 
         MenuActionsSection(
             launchAtLoginStatus: store.launchAtLoginStatus,
+            launchAtLoginFailed: store.launchAtLoginFailed,
             onLaunchAtLoginToggle: { isEnabled in
                 store.send(.launchAtLoginToggled(isEnabled))
             },

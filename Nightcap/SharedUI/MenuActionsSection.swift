@@ -4,6 +4,7 @@ import SwiftUI
 
 struct MenuActionsSection: View {
     let launchAtLoginStatus: LaunchAtLoginStatus
+    let launchAtLoginFailed: Bool
     let onLaunchAtLoginToggle: (Bool) -> Void
     let onQuit: () -> Void
 
@@ -15,6 +16,10 @@ struct MenuActionsSection: View {
                 set: onLaunchAtLoginToggle
             )
         )
+
+        if launchAtLoginFailed {
+            Text("Couldn't change Launch at Login")
+        }
 
         if case .requiresApproval = launchAtLoginStatus {
             Button("Approve in System Settings…") {

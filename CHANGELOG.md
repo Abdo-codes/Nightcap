@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - VoiceOver reads the state of the menu bar icon.
 
 ### Fixed
+- The menu says when macOS refuses to keep the Mac awake, with a Try Again item.
+- Launch at Login shows its current state each time the menu opens, and says when
+  a change fails.
+- Finder and Nightcap can't be added, because they would keep the Mac awake all
+  the time.
 - Apps without a Dock icon, such as menu bar apps, now keep the Mac awake when
   they start and let it sleep again when they quit.
 

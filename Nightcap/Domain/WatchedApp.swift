@@ -19,4 +19,10 @@ struct WatchedApp: Codable, Equatable, Identifiable, Sendable {
     }
 
     var id: String { bundleID }
+
+    /// Nightcap and Finder never quit on their own, so watching either would keep
+    /// the Mac awake all the time.
+    static func canWatch(bundleID: String) -> Bool {
+        bundleID != "com.apple.finder" && bundleID != Bundle.main.bundleIdentifier
+    }
 }

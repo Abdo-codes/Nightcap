@@ -18,6 +18,14 @@ enum MenuAppPicker {
             return
         }
 
+        guard WatchedApp.canWatch(bundleID: selectedApp.bundleID) else {
+            presentAlert(
+                title: "\(selectedApp.displayName) is always running",
+                message: "Watching it would keep your Mac awake all the time. Pick another app."
+            )
+            return
+        }
+
         if let existingApp = existingApp(matching: selectedApp, in: existingApps) {
             presentAlert(
                 title: "Already in your list",
