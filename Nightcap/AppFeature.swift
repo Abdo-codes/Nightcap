@@ -50,23 +50,7 @@ struct AppFeature {
                 }
                 .cancellable(id: CancelID.lifecycle, cancelInFlight: true)
 
-            case let .lifecycleEvent(.launched(id)):
-                refreshRunningAppCandidates(&state)
-                guard state.watchedApps.contains(where: { $0.bundleID == id && $0.isObserved }) else { return .none }
-                state.runningWatchedIDs.insert(id)
-                syncAssertion(&state)
-                return .none
-
-            case let .lifecycleEvent(.terminated(id)):
-                refreshRunningAppCandidates(&state)
-                guard state.runningWatchedIDs.contains(id) else { return .none }
-                if !lifecycle.runningBundleIDs().contains(id) {
-                    state.runningWatchedIDs.remove(id)
-                    syncAssertion(&state)
-                }
-                return .none
-
-            case .lifecycleEvent(.wake), .reconcile:
+            case .lifecycleEvent, .reconcile:
                 reconcileRunning(&state)
                 refreshRunningAppCandidates(&state)
                 return .none
@@ -144,7 +128,11 @@ struct AppFeature {
     }
 
     private func reconcileRunning(_ state: inout State) {
-        state.runningWatchedIDs = lifecycle.runningBundleIDs().intersection(observedIDs(in: state))
+        let running = lifecycle.runningBundleIDs().intersection(observedIDs(in: state))
+        let isInSync = running == state.runningWatchedIDs && state.assertionHeld == !running.isEmpty
+        state.runningWatchedIDs = running
+        // Every app launch and quit lands here, so leave a correct assertion alone.
+        guard !isInSync else { return }
         syncAssertion(&state)
     }
 

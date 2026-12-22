@@ -33,7 +33,7 @@ final class NightcapAppTests: XCTestCase {
         XCTAssertEqual(env.acquired.value, ["Nightcap: Ghostty"])
     }
 
-    func test_launched_event_for_watched_app_triggers_acquire() async {
+    func test_watched_app_joining_running_list_triggers_acquire() async {
         let env = makeEnv(running: [])
         let store = makeStore(env: env)
 
@@ -41,7 +41,8 @@ final class NightcapAppTests: XCTestCase {
             $0.launchAtLoginStatus = .disabled
         }
 
-        await store.send(.lifecycleEvent(.launched(bundleID: "com.mitchellh.ghostty"))) {
+        env.running.setValue(["com.mitchellh.ghostty"])
+        await store.send(.lifecycleEvent(.runningAppsChanged)) {
             $0.runningWatchedIDs = ["com.mitchellh.ghostty"]
             $0.assertionHeld = true
         }
@@ -49,7 +50,7 @@ final class NightcapAppTests: XCTestCase {
         XCTAssertEqual(env.acquired.value, ["Nightcap: Ghostty"])
     }
 
-    func test_terminate_event_releases_when_no_other_instances_running() async {
+    func test_watched_app_leaving_running_list_releases() async {
         let env = makeEnv(running: ["com.mitchellh.ghostty"])
         let store = makeStore(env: env)
 
@@ -60,7 +61,7 @@ final class NightcapAppTests: XCTestCase {
         }
 
         env.running.setValue([])
-        await store.send(.lifecycleEvent(.terminated(bundleID: "com.mitchellh.ghostty"))) {
+        await store.send(.lifecycleEvent(.runningAppsChanged)) {
             $0.runningWatchedIDs = []
             $0.assertionHeld = false
         }
@@ -68,7 +69,7 @@ final class NightcapAppTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(env.released.value, 1)
     }
 
-    func test_terminate_event_keeps_assertion_when_another_instance_still_running() async {
+    func test_unrelated_change_leaves_held_assertion_untouched() async {
         let env = makeEnv(running: ["com.mitchellh.ghostty"])
         let store = makeStore(env: env)
 
@@ -78,7 +79,9 @@ final class NightcapAppTests: XCTestCase {
             $0.launchAtLoginStatus = .disabled
         }
 
-        await store.send(.lifecycleEvent(.terminated(bundleID: "com.mitchellh.ghostty")))
+        await store.send(.lifecycleEvent(.runningAppsChanged))
+        XCTAssertEqual(env.acquired.value, ["Nightcap: Ghostty"])
+        XCTAssertEqual(env.released.value, 0)
     }
 
     func test_wake_event_reconciles_running_apps() async {
@@ -124,7 +127,7 @@ final class NightcapAppTests: XCTestCase {
         }
 
         env.runningApps.setValue([xcode])
-        await store.send(.lifecycleEvent(.launched(bundleID: xcode.bundleID))) {
+        await store.send(.lifecycleEvent(.runningAppsChanged)) {
             $0.runningAppCandidates = [xcode]
         }
     }
@@ -233,7 +236,8 @@ final class NightcapAppTests: XCTestCase {
             $0.$watchedApps.withLock { $0[0].isObserved = false }
         }
 
-        await store.send(.lifecycleEvent(.launched(bundleID: "com.mitchellh.ghostty")))
+        env.running.setValue(["com.mitchellh.ghostty"])
+        await store.send(.lifecycleEvent(.runningAppsChanged))
         XCTAssertEqual(env.acquired.value, [])
     }
 
@@ -276,10 +280,7 @@ final class NightcapAppTests: XCTestCase {
         let env = makeEnv(running: [])
         let store = makeStore(env: env)
 
-        await store.send(.onAppear) {
-            $0.launchAtLoginStatus = .disabled
-        }
-
+        await store.send(.onAppear) { $0.launchAtLoginStatus = .disabled }
         await store.send(.quitTapped)
         XCTAssertGreaterThanOrEqual(env.released.value, 1)
     }
