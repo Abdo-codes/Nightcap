@@ -30,4 +30,16 @@ final class WelcomeTests: XCTestCase {
         XCTAssertEqual(store.state.watchedApps.count, 1)
         XCTAssertTrue(store.state.assertionHeld)
     }
+
+    func test_returning_to_the_window_shows_the_approved_login_item() async {
+        let store = makeStore(env: makeEnv(running: []), savedApps: [])
+        store.exhaustivity = .off
+        store.dependencies.launchAtLoginClient.status = { .requiresApproval }
+        await store.send(.welcomeBecameActive)
+        XCTAssertEqual(store.state.launchAtLoginStatus, .requiresApproval)
+
+        store.dependencies.launchAtLoginClient.status = { .enabled }
+        await store.send(.welcomeBecameActive)
+        XCTAssertEqual(store.state.launchAtLoginStatus, .enabled)
+    }
 }

@@ -43,6 +43,7 @@ struct AppFeature {
         case launchAtLoginStatusUpdated(LaunchAtLoginStatus)
         case launchAtLoginChangeFailed(LaunchAtLoginStatus)
         case welcomeShown
+        case welcomeBecameActive
         case quitTapped
     }
 
@@ -71,7 +72,7 @@ struct AppFeature {
                 }
                 .cancellable(id: CancelID.lifecycle, cancelInFlight: true)
 
-            case .lifecycleEvent(.menuOpened):
+            case .lifecycleEvent(.menuOpened), .welcomeBecameActive:
                 // The user can approve or remove the login item in System Settings.
                 let status = launchAtLogin.status()
                 if status != state.launchAtLoginStatus { state.launchAtLoginFailed = false }
