@@ -4,6 +4,7 @@ struct WatchedAppsMenuSection: View {
     let watchedApps: [WatchedApp]
     let runningWatchedIDs: Set<String>
     let onObservationToggle: (WatchedApp.ID, Bool) -> Void
+    let onPauseUntilMorning: (WatchedApp.ID) -> Void
     let onRemove: (WatchedApp.ID) -> Void
 
     var body: some View {
@@ -18,6 +19,9 @@ struct WatchedAppsMenuSection: View {
                     onObservationToggle: { isObserved in
                         onObservationToggle(app.id, isObserved)
                     },
+                    onPauseUntilMorning: {
+                        onPauseUntilMorning(app.id)
+                    },
                     onRemove: {
                         onRemove(app.id)
                     }
@@ -31,12 +35,19 @@ private struct WatchedAppMenu: View {
     let app: WatchedApp
     let isRunning: Bool
     let onObservationToggle: (Bool) -> Void
+    let onPauseUntilMorning: () -> Void
     let onRemove: () -> Void
 
     var body: some View {
         Menu {
             Button(app.isObserved ? "Pause Watching" : "Resume Watching") {
                 onObservationToggle(!app.isObserved)
+            }
+
+            if app.isObserved {
+                Button("Pause Until Morning") {
+                    onPauseUntilMorning()
+                }
             }
 
             Button("Remove from List", role: .destructive) {

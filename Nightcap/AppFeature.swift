@@ -14,6 +14,9 @@ struct AppFeature {
         var completedAwakeSessions = 0
         @Shared(.appStorage("hasSeenWelcome"))
         var hasSeenWelcome = false
+        @Shared(.appStorage("allowsSleepOnLowBattery"))
+        var allowsSleepOnLowBattery = false
+        var powerSource = PowerSource.mains
         var runningWatchedIDs: Set<String> = []
         var runningAppCandidates: [WatchedApp] = []
         var launchAtLoginStatus: LaunchAtLoginStatus = .unknown
@@ -24,7 +27,14 @@ struct AppFeature {
         var isFirstRun: Bool { !hasSeenWelcome && watchedApps.isEmpty }
 
         /// A watched app is running, but macOS refused the request to stay awake.
-        var assertionFailed: Bool { !runningWatchedIDs.isEmpty && !assertionHeld }
+        var assertionFailed: Bool { shouldHoldAssertion && !assertionHeld }
+
+        /// A watched app is running, but the battery limit the user turned on wins.
+        var isReleasedForBattery: Bool {
+            !runningWatchedIDs.isEmpty && allowsSleepOnLowBattery && powerSource.isLow
+        }
+
+        var shouldHoldAssertion: Bool { !runningWatchedIDs.isEmpty && !isReleasedForBattery }
 
         var activeAppNames: [String] {
             watchedApps.filter { runningWatchedIDs.contains($0.bundleID) }.map(\.displayName)
@@ -39,6 +49,9 @@ struct AppFeature {
         case addAppRequested(WatchedApp)
         case removeAppRequested(WatchedApp.ID)
         case observationToggled(WatchedApp.ID, Bool)
+        case pauseUntilMorningTapped(WatchedApp.ID)
+        case powerSourceChanged(PowerSource)
+        case lowBatterySleepToggled(Bool)
         case launchAtLoginToggled(Bool)
         case launchAtLoginStatusUpdated(LaunchAtLoginStatus)
         case launchAtLoginChangeFailed(LaunchAtLoginStatus)
@@ -49,10 +62,16 @@ struct AppFeature {
 
     /// Ask for a rating only after Nightcap has done its job this many times.
     static let sessionsBeforeReview = 3
+    /// Pause Until Morning ends at 6 in the user's time zone.
+    static let morningHour = 6
 
-    private enum CancelID { case lifecycle, launchAtLogin }
+    private enum CancelID { case lifecycle, launchAtLogin, powerSource, resume }
 
     @Dependency(\.appLifecycleClient) var lifecycle
+    @Dependency(\.calendar) var calendar
+    @Dependency(\.continuousClock) var clock
+    @Dependency(\.date) var date
+    @Dependency(\.powerSourceClient) var powerSource
     @Dependency(\.powerAssertionClient) var assertion
     @Dependency(\.launchAtLoginClient) var launchAtLogin
     @Dependency(\.appQuitterClient) var quitter
@@ -63,14 +82,24 @@ struct AppFeature {
             switch action {
             case .onAppear:
                 state.launchAtLoginStatus = launchAtLogin.status()
+                state.powerSource = powerSource.current()
                 reconcileRunning(&state)
                 refreshRunningAppCandidates(&state)
-                return .run { send in
-                    for await event in lifecycle.events() {
-                        await send(.lifecycleEvent(event))
+                return .merge(
+                    .run { send in
+                        for await event in lifecycle.events() {
+                            await send(.lifecycleEvent(event))
+                        }
                     }
-                }
-                .cancellable(id: CancelID.lifecycle, cancelInFlight: true)
+                    .cancellable(id: CancelID.lifecycle, cancelInFlight: true),
+                    .run { send in
+                        for await source in powerSource.changes() {
+                            await send(.powerSourceChanged(source))
+                        }
+                    }
+                    .cancellable(id: CancelID.powerSource, cancelInFlight: true),
+                    scheduleResume(state)
+                )
 
             case .lifecycleEvent(.menuOpened), .welcomeBecameActive:
                 // The user can approve or remove the login item in System Settings.
@@ -82,7 +111,32 @@ struct AppFeature {
             case .lifecycleEvent, .reconcile:
                 reconcileRunning(&state)
                 refreshRunningAppCandidates(&state)
+                return scheduleResume(state)
+
+            case let .powerSourceChanged(source):
+                state.powerSource = source
+                reconcileRunning(&state)
                 return .none
+
+            case let .lowBatterySleepToggled(isOn):
+                state.$allowsSleepOnLowBattery.withLock { $0 = isOn }
+                reconcileRunning(&state)
+                return .none
+
+            case let .pauseUntilMorningTapped(id):
+                let morning = calendar.nextDate(
+                    after: date.now,
+                    matching: DateComponents(hour: Self.morningHour),
+                    matchingPolicy: .nextTime
+                )
+                state.$watchedApps.withLock { apps in
+                    guard let index = apps.firstIndex(where: { $0.bundleID == id }) else { return }
+                    apps[index].isObserved = false
+                    apps[index].pausedUntil = morning
+                }
+                state.runningWatchedIDs.remove(id)
+                syncAssertion(&state)
+                return scheduleResume(state)
 
             case .runningAppCandidatesRefreshRequested:
                 refreshRunningAppCandidates(&state)
@@ -111,6 +165,7 @@ struct AppFeature {
                 state.$watchedApps.withLock { apps in
                     guard let index = apps.firstIndex(where: { $0.bundleID == id }) else { return }
                     apps[index].isObserved = isObserved
+                    apps[index].pausedUntil = nil
                 }
 
                 if isObserved {
@@ -174,9 +229,11 @@ struct AppFeature {
     }
 
     private func reconcileRunning(_ state: inout State) {
+        endFinishedPauses(&state)
         let running = lifecycle.runningBundleIDs().intersection(observedIDs(in: state))
-        let isInSync = running == state.runningWatchedIDs && state.assertionHeld == !running.isEmpty
+        let hasSameApps = running == state.runningWatchedIDs
         state.runningWatchedIDs = running
+        let isInSync = hasSameApps && state.assertionHeld == state.shouldHoldAssertion
         // Every app launch and quit lands here, so leave a correct assertion alone.
         guard !isInSync else { return }
         let wasHeld = state.assertionHeld
@@ -184,6 +241,31 @@ struct AppFeature {
         if wasHeld, running.isEmpty {
             state.$completedAwakeSessions.withLock { $0 += 1 }
         }
+    }
+
+    private func endFinishedPauses(_ state: inout State) {
+        guard state.watchedApps.contains(where: { $0.pausedUntil != nil }) else { return }
+        let now = date.now
+        state.$watchedApps.withLock { apps in
+            for index in apps.indices {
+                guard let end = apps[index].pausedUntil, end <= now else { continue }
+                apps[index].pausedUntil = nil
+                apps[index].isObserved = true
+            }
+        }
+    }
+
+    /// Resumes the next paused app on time. After sleep, the wake event covers it.
+    private func scheduleResume(_ state: State) -> Effect<Action> {
+        guard let end = state.watchedApps.compactMap(\.pausedUntil).min() else {
+            return .cancel(id: CancelID.resume)
+        }
+        let delay = max(1, end.timeIntervalSince(date.now))
+        return .run { send in
+            try await clock.sleep(for: .seconds(delay))
+            await send(.reconcile)
+        }
+        .cancellable(id: CancelID.resume, cancelInFlight: true)
     }
 
     private func requestReviewIfEarned(_ state: State) -> Effect<Action> {
@@ -200,7 +282,7 @@ struct AppFeature {
     }
 
     private func syncAssertion(_ state: inout State) {
-        if state.runningWatchedIDs.isEmpty {
+        if !state.shouldHoldAssertion {
             assertion.release()
             state.assertionHeld = false
         } else {

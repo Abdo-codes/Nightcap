@@ -15,7 +15,10 @@ enum MenuText {
     }
 
     static func watchedAppTitle(_ app: WatchedApp, isRunning: Bool) -> String {
-        guard app.isObserved else { return "\(app.displayName), paused" }
+        guard app.isObserved else {
+            guard let end = app.pausedUntil else { return "\(app.displayName), paused" }
+            return "\(app.displayName), paused until \(end.formatted(date: .omitted, time: .shortened))"
+        }
         return isRunning ? "\(app.displayName), running" : "\(app.displayName), not running"
     }
 

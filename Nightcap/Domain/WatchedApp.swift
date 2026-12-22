@@ -4,6 +4,8 @@ struct WatchedApp: Codable, Equatable, Identifiable, Sendable {
     var bundleID: String
     var displayName: String
     var isObserved: Bool
+    /// Set only while the app is paused for a limited time.
+    var pausedUntil: Date?
 
     init(bundleID: String, displayName: String, isObserved: Bool = true) {
         self.bundleID = bundleID
@@ -16,6 +18,7 @@ struct WatchedApp: Codable, Equatable, Identifiable, Sendable {
         bundleID = try container.decode(String.self, forKey: .bundleID)
         displayName = try container.decode(String.self, forKey: .displayName)
         isObserved = try container.decodeIfPresent(Bool.self, forKey: .isObserved) ?? true
+        pausedUntil = try container.decodeIfPresent(Date.self, forKey: .pausedUntil)
     }
 
     var id: String { bundleID }
