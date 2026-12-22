@@ -9,6 +9,9 @@ struct AppFeature {
     struct State: Equatable {
         @Shared(.fileStorage(.documentsDirectory.appending(component: "watched-apps.json")))
         var watchedApps: [WatchedApp] = []
+        /// Times a watched app kept the Mac awake and then quit. Stays on this Mac.
+        @Shared(.appStorage("completedAwakeSessions"))
+        var completedAwakeSessions = 0
         var runningWatchedIDs: Set<String> = []
         var runningAppCandidates: [WatchedApp] = []
         var launchAtLoginStatus: LaunchAtLoginStatus = .unknown
@@ -36,6 +39,9 @@ struct AppFeature {
         case launchAtLoginChangeFailed(LaunchAtLoginStatus)
         case quitTapped
     }
+
+    /// Ask for a rating only after Nightcap has done its job this many times.
+    static let sessionsBeforeReview = 3
 
     private enum CancelID { case lifecycle, launchAtLogin }
 
@@ -85,9 +91,7 @@ struct AppFeature {
                     state.runningWatchedIDs.insert(app.bundleID)
                     syncAssertion(&state)
                 }
-                return .run { _ in
-                    reviewPrompt.requestIfAppropriate()
-                }
+                return requestReviewIfEarned(state)
 
             case let .removeAppRequested(id):
                 state.$watchedApps.withLock { $0.removeAll { $0.bundleID == id } }
@@ -110,7 +114,7 @@ struct AppFeature {
                     state.runningWatchedIDs.remove(id)
                 }
                 syncAssertion(&state)
-                return .none
+                return requestReviewIfEarned(state)
 
             case let .launchAtLoginToggled(enable):
                 let previous = state.launchAtLoginStatus
@@ -164,7 +168,16 @@ struct AppFeature {
         state.runningWatchedIDs = running
         // Every app launch and quit lands here, so leave a correct assertion alone.
         guard !isInSync else { return }
+        let wasHeld = state.assertionHeld
         syncAssertion(&state)
+        if wasHeld, running.isEmpty {
+            state.$completedAwakeSessions.withLock { $0 += 1 }
+        }
+    }
+
+    private func requestReviewIfEarned(_ state: State) -> Effect<Action> {
+        guard state.completedAwakeSessions >= Self.sessionsBeforeReview else { return .none }
+        return .run { _ in await reviewPrompt.requestIfAppropriate() }
     }
 
     private func observedIDs(in state: State) -> Set<String> {

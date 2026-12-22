@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The menu names the app keeping the Mac awake, and each watched app says whether
   it is running, not running or paused.
 - VoiceOver reads the state of the menu bar icon.
+- The rating request waits until Nightcap has kept the Mac awake for three jobs.
 
 ### Fixed
 - The menu says when macOS refuses to keep the Mac awake, with a Try Again item.

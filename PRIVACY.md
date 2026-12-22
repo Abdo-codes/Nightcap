@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** May 14, 2026
+**Last updated:** December 22, 2026
 
 Nightcap collects nothing. This document exists because the Mac App Store
 requires a public privacy policy URL — not because there's anything to
@@ -14,13 +14,18 @@ identifiers, no user accounts, and no network connections of any kind.
 
 ## What we store locally
 
-Nightcap stores one file on your Mac:
+Nightcap stores two things on your Mac. The first is your list:
 
 - `~/Library/Containers/com.abdocodes.nightcap/Data/Documents/watched-apps.json`
 
 This file contains a list of the apps you've chosen to watch (bundle ID and
 display name). It never leaves your device. macOS isolates this file inside
 the app's sandbox container, accessible only to Nightcap itself and to you.
+
+The second is a few of Nightcap's own settings, in the same container: how many
+times a watched app kept your Mac awake, and the date Nightcap last asked for a
+rating. They only decide when to ask for a rating, and they never leave your
+device.
 
 ## Required-reason API declarations
 

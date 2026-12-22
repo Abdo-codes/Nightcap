@@ -5,7 +5,7 @@ import StoreKit
 
 @DependencyClient
 struct ReviewPromptClient: Sendable {
-    var requestIfAppropriate: @Sendable () -> Void
+    var requestIfAppropriate: @Sendable () async -> Void
 }
 
 extension ReviewPromptClient: DependencyKey {
@@ -19,7 +19,7 @@ extension ReviewPromptClient: DependencyKey {
                 return
             }
             defaults.set(now, forKey: key)
-            SKStoreReviewController.requestReview()
+            await MainActor.run { SKStoreReviewController.requestReview() }
         }
     )
 
