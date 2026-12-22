@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - Not released yet
+
 ### Added
-- Add Running App menu for watching apps that are already open, with watched
-  apps shown as disabled checkmarked rows.
 - A small welcome window on first launch shows where Nightcap is, and offers the
   apps to watch and Launch at Login. Open Nightcap again to see it later.
 - Pause Until Morning pauses a watched app and resumes it at 6 AM.
@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The menu names the app keeping the Mac awake, and each watched app says whether
   it is running, not running or paused.
+- New layered app icon.
 - VoiceOver reads the state of the menu bar icon.
 - The rating request waits until Nightcap has kept the Mac awake for three jobs.
 
@@ -31,6 +32,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the time.
 - Apps without a Dock icon, such as menu bar apps, now keep the Mac awake when
   they start and let it sleep again when they quit.
+
+## [1.1] - 2026-12-13
+
+Mac App Store only.
+
+### Added
+- Add Running App menu for watching apps that are already open, with watched
+  apps shown as disabled checkmarked rows.
+- A rating request after adding an app.
+
+### Changed
+- New users start with an empty list. Saved lists stay the same.
 
 ## [1.0] - 2026-05-14
 

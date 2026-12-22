@@ -4,5 +4,5 @@
   "marketingUrl": "https://github.com/Abdo-codes/Nightcap",
   "promotionalText": "Kostenloses Open-Source-Menüleisten-Tool: hält dein Mac-System nur wach, solange gewählte Apps laufen. 100% offline ohne Tracking.",
   "supportUrl": "https://github.com/Abdo-codes/Nightcap/issues",
-  "whatsNew": "• Neues mehrschichtiges Awake-Toggle-App-Symbol für macOS.\n• Über „Add Running App“ geöffnete Apps direkt aus der Menüleiste hinzufügen (mit Häkchen für bereits überwachte Apps).\n• Startet beim ersten Öffnen mit einer leeren Liste; bestehende Listen bleiben erhalten."
+  "whatsNew": "• „Pause Until Morning“ pausiert eine App und setzt sie um 6 Uhr fort.\n• Neue Option für MacBooks: Ruhezustand unter 20 % Batterie erlauben. Sie ist aus, bis du sie einschaltest.\n• Das Menü nennt die App, die deinen Mac wach hält, und zeigt, welche Apps laufen.\n• Ein kleines Willkommensfenster hilft neuen Nutzern bei der App-Auswahl.\n• Neues App-Symbol.\n• Behoben: Apps ohne Dock-Symbol, zum Beispiel Menüleisten-Apps, halten deinen Mac jetzt wach und lassen ihn nach dem Beenden wieder schlafen."
 }

@@ -4,5 +4,5 @@
   "marketingUrl": "https://github.com/Abdo-codes/Nightcap",
   "promotionalText": "Free, open-source menu bar utility that prevents idle Mac system sleep while selected apps are running. 100% offline with zero telemetry.",
   "supportUrl": "https://github.com/Abdo-codes/Nightcap/issues",
-  "whatsNew": "• New layered Awake Toggle app icon on macOS.\n• Choose Add Running App from the menu bar to watch an open app in one click, with checkmarks for apps already on your list.\n• Starts with an empty list on first launch while keeping existing saved lists intact."
+  "whatsNew": "• Pause Until Morning pauses an app and resumes it at 6 AM.\n• New option for MacBooks: allow sleep below 20% battery. It is off until you turn it on.\n• The menu names the app that keeps your Mac awake and shows which apps are running.\n• A small welcome window helps new users choose their apps.\n• New app icon.\n• Fixed: apps without a Dock icon, such as menu bar apps, now keep your Mac awake and let it sleep when they quit."
 }
