@@ -18,6 +18,7 @@ struct NightcapApp: App {
             Image(systemName: store.assertionHeld
                   ? "cup.and.saucer.fill"
                   : "cup.and.saucer")
+                .accessibilityLabel(MenuText.menuBarLabel(isAwake: store.assertionHeld))
         }
         .menuBarExtraStyle(.menu)
     }
