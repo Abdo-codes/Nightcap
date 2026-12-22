@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.1] - Not released yet
+## [1.1.1] - 2026-12-22
 
 ### Added
 - A small welcome window on first launch shows where Nightcap is, and offers the
