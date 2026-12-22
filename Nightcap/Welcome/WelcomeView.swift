@@ -14,8 +14,8 @@ struct WelcomeView: View {
                     .font(.headline)
                 WelcomeAppList(
                     apps: listedApps,
-                    watchedBundleIDs: Set(store.watchedApps.map(\.bundleID)),
-                    onAdd: { store.send(.addAppRequested($0)) },
+                    watchedBundleIDs: Self.keepingAwakeIDs(in: store.watchedApps),
+                    onAdd: { store.send(Self.turnOnAction(for: $0, in: store.watchedApps)) },
                     onRemove: { store.send(.removeAppRequested($0.id)) }
                 )
                 Text("Using a command-line agent? Choose the terminal it runs in.")
@@ -44,6 +44,18 @@ struct WelcomeView: View {
     private var listedApps: [WatchedApp] {
         let openIDs = Set(store.runningAppCandidates.map(\.bundleID))
         return store.runningAppCandidates + store.watchedApps.filter { !openIDs.contains($0.bundleID) }
+    }
+
+    /// Paused apps are on the list but don't keep the Mac awake, so they show as off.
+    static func keepingAwakeIDs(in watchedApps: [WatchedApp]) -> Set<String> {
+        Set(watchedApps.filter(\.isObserved).map(\.bundleID))
+    }
+
+    /// A paused app is already on the list, so turning it on resumes it.
+    static func turnOnAction(for app: WatchedApp, in watchedApps: [WatchedApp]) -> AppFeature.Action {
+        watchedApps.contains { $0.bundleID == app.bundleID }
+            ? .observationToggled(app.id, true)
+            : .addAppRequested(app)
     }
 
     private var header: some View {
