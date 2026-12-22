@@ -62,6 +62,7 @@ final class NightcapAppTests: XCTestCase {
 
         env.running.setValue([])
         await store.send(.lifecycleEvent(.runningAppsChanged)) {
+            $0.$completedAwakeSessions.withLock { $0 = 1 }
             $0.runningWatchedIDs = []
             $0.assertionHeld = false
         }
@@ -100,6 +101,7 @@ final class NightcapAppTests: XCTestCase {
 
         env.running.setValue([])
         await store.send(.lifecycleEvent(.wake)) {
+            $0.$completedAwakeSessions.withLock { $0 = 1 }
             $0.runningWatchedIDs = []
             $0.assertionHeld = false
         }
@@ -162,22 +164,6 @@ final class NightcapAppTests: XCTestCase {
         let duplicate = WatchedApp(bundleID: "com.mitchellh.ghostty", displayName: "Ghostty")
         await store.send(.addAppRequested(duplicate))
         XCTAssertEqual(env.reviewPrompts.value, 0)
-    }
-
-    func test_add_new_app_requests_review_after_value_moment() async {
-        let env = makeEnv(running: [])
-        let store = makeStore(env: env)
-
-        await store.send(.onAppear) {
-            $0.launchAtLoginStatus = .disabled
-        }
-
-        let app = WatchedApp(bundleID: "com.example.writer", displayName: "Writer")
-        await store.send(.addAppRequested(app)) {
-            $0.$watchedApps.withLock { $0.append(app) }
-        }
-
-        XCTAssertEqual(env.reviewPrompts.value, 1)
     }
 
     func test_observation_toggle_off_releases_running_app_without_removing_it() async {
