@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   apps shown as disabled checkmarked rows.
 - A small welcome window on first launch shows where Nightcap is, and offers the
   apps to watch and Launch at Login. Open Nightcap again to see it later.
+- Pause Until Morning pauses a watched app and resumes it at 6 AM.
+- Allow Sleep Below 20% Battery, off by default, lets a MacBook sleep on low
+  battery even while a watched app runs.
 
 ### Changed
 - The menu names the app keeping the Mac awake, and each watched app says whether
@@ -20,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rating request waits until Nightcap has kept the Mac awake for three jobs.
 
 ### Fixed
+- Apps already on your list show a checkmark in Add Running App again.
 - The menu says when macOS refuses to keep the Mac awake, with a Try Again item.
 - Launch at Login shows its current state each time the menu opens, and says when
   a change fails.

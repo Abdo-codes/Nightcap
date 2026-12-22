@@ -9,6 +9,7 @@ struct MenuContentView: View {
         MenuStatusSection(
             assertionHeld: store.assertionHeld,
             assertionFailed: store.assertionFailed,
+            isReleasedForBattery: store.isReleasedForBattery,
             activeAppNames: store.activeAppNames,
             onRetry: { store.send(.reconcile) }
         )
@@ -20,6 +21,9 @@ struct MenuContentView: View {
             runningWatchedIDs: store.runningWatchedIDs,
             onObservationToggle: { id, isObserved in
                 store.send(.observationToggled(id, isObserved))
+            },
+            onPauseUntilMorning: { id in
+                store.send(.pauseUntilMorningTapped(id))
             },
             onRemove: { id in
                 store.send(.removeAppRequested(id))
@@ -40,6 +44,16 @@ struct MenuContentView: View {
         Button("Add App…") { presentAppPicker() }
 
         Divider()
+
+        if store.powerSource.hasBattery {
+            Toggle(
+                "Allow Sleep Below \(PowerSource.lowPercent)% Battery",
+                isOn: Binding(
+                    get: { store.allowsSleepOnLowBattery },
+                    set: { store.send(.lowBatterySleepToggled($0)) }
+                )
+            )
+        }
 
         MenuActionsSection(
             launchAtLoginStatus: store.launchAtLoginStatus,
