@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rating request waits until Nightcap has kept the Mac awake for three jobs.
 
 ### Fixed
+- Apps already on your list show a checkmark in Add Running App again.
 - The menu says when macOS refuses to keep the Mac awake, with a Try Again item.
 - Launch at Login shows its current state each time the menu opens, and says when
   a change fails.

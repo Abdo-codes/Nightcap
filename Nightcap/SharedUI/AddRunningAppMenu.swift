@@ -41,14 +41,14 @@ private struct RunningAppCandidateButton: View {
     let onAdd: (WatchedApp) -> Void
 
     var body: some View {
-        Button {
-            onAdd(app)
-        } label: {
-            Label(
-                app.displayName,
-                systemImage: isAlreadyWatched ? "checkmark" : "plus"
+        // A toggle draws the menu's own checkmark. macOS can hide icons in menus.
+        Toggle(
+            app.displayName,
+            isOn: Binding(
+                get: { isAlreadyWatched },
+                set: { isOn in if isOn { onAdd(app) } }
             )
-        }
+        )
         .disabled(isAlreadyWatched)
     }
 }
