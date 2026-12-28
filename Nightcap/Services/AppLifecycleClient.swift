@@ -11,6 +11,7 @@ struct AppLifecycleClient: Sendable {
     enum Event: Sendable, Equatable {
         case runningAppsChanged
         case wake
+        case timeChanged
         case menuOpened
     }
 }
@@ -74,11 +75,18 @@ extension AppLifecycleClient: DependencyKey {
                 ) { _ in
                     continuation.yield(.menuOpened)
                 }
+                let timeNotifications: [Notification.Name] = [.NSSystemClockDidChange, .NSSystemTimeZoneDidChange]
+                let timeTokens = timeNotifications.map { name in
+                    NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                        continuation.yield(.timeChanged)
+                    }
+                }
                 continuation.onTermination = { _ in
                     runningAppsObservation.invalidate()
                     center.removeObserver(launchToken)
                     center.removeObserver(wakeToken)
                     NotificationCenter.default.removeObserver(menuToken)
+                    for token in timeTokens { NotificationCenter.default.removeObserver(token) }
                 }
             }
         }

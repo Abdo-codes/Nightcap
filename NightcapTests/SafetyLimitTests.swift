@@ -55,6 +55,54 @@ final class SafetyLimitTests: XCTestCase {
         XCTAssertFalse(PowerSource(hasBattery: true, isOnBattery: false, percent: 5).isLow)
     }
 
+    func test_wake_checks_battery_even_when_the_power_notification_was_missed() async {
+        let env = makeEnv(running: [id])
+        let store = await makeRunningStore(env)
+        await store.send(.lowBatterySleepToggled(true)) {
+            $0.$allowsSleepOnLowBattery.withLock { $0 = true }
+        }
+
+        let battery = LockIsolated(low)
+        store.dependencies.powerSourceClient.current = { battery.value }
+        await store.send(.lifecycleEvent(.wake)) {
+            $0.powerSource = self.low
+            $0.assertionHeld = false
+        }
+        XCTAssertEqual(env.released.value, 1)
+        XCTAssertTrue(store.state.isReleasedForBattery)
+
+        let pluggedIn = PowerSource(hasBattery: true, isOnBattery: false, percent: 18)
+        battery.setValue(pluggedIn)
+        await store.send(.lifecycleEvent(.wake)) {
+            $0.powerSource = pluggedIn
+            $0.assertionHeld = true
+        }
+        await store.send(.lifecycleEvent(.wake))
+        XCTAssertEqual(env.acquired.value.count, 2)
+    }
+
+    func test_morning_wake_on_low_battery_resumes_watching_without_acquiring() async {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        var paused = WatchedApp.ghostty
+        paused.isObserved = false
+        paused.pausedUntil = now
+        let env = makeEnv(running: [id])
+        let store = makeStore(env: env, savedApps: [paused])
+        store.dependencies.calendar = Calendar(identifier: .gregorian)
+        store.dependencies.date = .constant(now.addingTimeInterval(-60))
+        await store.send(.lowBatterySleepToggled(true)) {
+            $0.$allowsSleepOnLowBattery.withLock { $0 = true }
+        }
+        store.dependencies.date = .constant(now)
+        store.dependencies.powerSourceClient.current = { [low] in low }
+        await store.send(.lifecycleEvent(.wake)) {
+            $0.powerSource = self.low
+            $0.$watchedApps.withLock { $0[0] = .ghostty }
+            $0.runningWatchedIDs = [self.id]
+        }
+        XCTAssertTrue(env.acquired.value.isEmpty)
+    }
+
     func test_pause_until_morning_resumes_by_itself() async throws {
         let clock = TestClock()
         let store = await makeRunningStore(makeEnv(running: [id]))
@@ -69,8 +117,7 @@ final class SafetyLimitTests: XCTestCase {
 
         await store.send(.pauseUntilMorningTapped(id)) {
             $0.$watchedApps.withLock {
-                $0[0].isObserved = false
-                $0[0].pausedUntil = morning
+                $0[0].pause(until: morning, in: calendar.timeZone)
             }
             $0.runningWatchedIDs = []
             $0.assertionHeld = false
@@ -80,8 +127,7 @@ final class SafetyLimitTests: XCTestCase {
         await clock.advance(by: .seconds(7 * 3600))
         await store.receive(\.reconcile) {
             $0.$watchedApps.withLock {
-                $0[0].isObserved = true
-                $0[0].pausedUntil = nil
+                $0[0] = .ghostty
             }
             $0.runningWatchedIDs = [self.id]
             $0.assertionHeld = true
@@ -93,6 +139,7 @@ final class SafetyLimitTests: XCTestCase {
         var paused = WatchedApp(bundleID: id, displayName: "Ghostty", isObserved: false)
         paused.pausedUntil = now.addingTimeInterval(-60)
         let store = makeStore(env: makeEnv(running: [id]), savedApps: [paused])
+        store.dependencies.calendar = Calendar(identifier: .gregorian)
         store.dependencies.date = .constant(now)
 
         await store.send(.lifecycleEvent(.wake)) {
