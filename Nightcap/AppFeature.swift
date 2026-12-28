@@ -108,7 +108,11 @@ struct AppFeature {
                 state.launchAtLoginStatus = status
                 return .none
 
-            case .lifecycleEvent, .reconcile:
+            case .lifecycleEvent(.wake), .lifecycleEvent(.timeChanged), .reconcile:
+                // A timer can fire before the first power notification after sleep.
+                state.powerSource = powerSource.current()
+                fallthrough
+            case .lifecycleEvent(.runningAppsChanged):
                 reconcileRunning(&state)
                 refreshRunningAppCandidates(&state)
                 return scheduleResume(state)
@@ -124,15 +128,14 @@ struct AppFeature {
                 return .none
 
             case let .pauseUntilMorningTapped(id):
-                let morning = calendar.nextDate(
+                guard let morning = calendar.nextDate(
                     after: date.now,
                     matching: DateComponents(hour: Self.morningHour),
                     matchingPolicy: .nextTime
-                )
+                ) else { return .none }
                 state.$watchedApps.withLock { apps in
                     guard let index = apps.firstIndex(where: { $0.bundleID == id }) else { return }
-                    apps[index].isObserved = false
-                    apps[index].pausedUntil = morning
+                    apps[index].pause(until: morning, in: calendar.timeZone)
                 }
                 state.runningWatchedIDs.remove(id)
                 syncAssertion(&state)
@@ -164,8 +167,7 @@ struct AppFeature {
             case let .observationToggled(id, isObserved):
                 state.$watchedApps.withLock { apps in
                     guard let index = apps.firstIndex(where: { $0.bundleID == id }) else { return }
-                    apps[index].isObserved = isObserved
-                    apps[index].pausedUntil = nil
+                    apps[index].setObservation(isObserved)
                 }
 
                 if isObserved {
@@ -229,7 +231,7 @@ struct AppFeature {
     }
 
     private func reconcileRunning(_ state: inout State) {
-        endFinishedPauses(&state)
+        refreshPauses(&state)
         let running = lifecycle.runningBundleIDs().intersection(observedIDs(in: state))
         let hasSameApps = running == state.runningWatchedIDs
         state.runningWatchedIDs = running
@@ -243,15 +245,16 @@ struct AppFeature {
         }
     }
 
-    private func endFinishedPauses(_ state: inout State) {
+    private func refreshPauses(_ state: inout State) {
         guard state.watchedApps.contains(where: { $0.pausedUntil != nil }) else { return }
         let now = date.now
-        state.$watchedApps.withLock { apps in
-            for index in apps.indices {
-                guard let end = apps[index].pausedUntil, end <= now else { continue }
-                apps[index].pausedUntil = nil
-                apps[index].isObserved = true
-            }
+        let zone = calendar.timeZone
+        var apps = state.watchedApps
+        for index in apps.indices {
+            apps[index].refreshPause(at: now, in: zone)
+        }
+        if apps != state.watchedApps {
+            state.$watchedApps.withLock { $0 = apps }
         }
     }
 
