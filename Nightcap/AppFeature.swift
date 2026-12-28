@@ -7,7 +7,7 @@ import Sharing
 struct AppFeature {
     @ObservableState
     struct State: Equatable {
-        @Shared(.fileStorage(.documentsDirectory.appending(component: "watched-apps.json")))
+        @Shared(WatchedAppsKey())
         var watchedApps: [WatchedApp] = []
         /// Times a watched app kept the Mac awake and then quit. Stays on this Mac.
         @Shared(.appStorage("completedAwakeSessions"))
